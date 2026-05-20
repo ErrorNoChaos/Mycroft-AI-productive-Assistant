@@ -1,0 +1,17 @@
+mlx
+mlx-lm
+faster-whisper
+TTS
+pygame
+sounddevice
+numpy
+openwakeword
+pynput
+flask
+schedule
+python-dotenv
+requests
+google-auth
+google-auth-oauthlib
+google-api-python-client
+huggingface_hub

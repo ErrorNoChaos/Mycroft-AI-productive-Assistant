@@ -1,0 +1,49 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+pip-wheel-metadata/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+venv*/
+
+# Environment files
+.env
+.env.local
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Pytest cache
+.pytest_cache/
+
+# Logs
+*.log
+
+# Sensitive / project-specific
+/config/credentials.json
+/config/token.json
+/data/memory.json
+/data/preferences.json
+
+# Ignore launch agents and local platform files
+launch_agents/
+
+# Ignore local SQLite or DB files
+*.sqlite3
+*.db

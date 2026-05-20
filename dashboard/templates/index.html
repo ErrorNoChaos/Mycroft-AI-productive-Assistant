@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mycroft</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <h1>🧠 Mycroft</h1>
+      <span class="status">localhost:5001</span>
+    </header>
+
+    <section class="grid">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Tasks</h2>
+          <span id="task-count" class="count">0</span>
+        </div>
+        <div id="tasks" class="list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Notes</h2>
+          <span id="note-count" class="count">0</span>
+        </div>
+        <div id="notes" class="list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Due Reminders</h2>
+          <span id="reminder-count" class="count">0</span>
+        </div>
+        <div id="reminders" class="list"></div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const empty = (text) => `<div class="empty">${text}</div>`;
+
+    async function loadJson(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(url);
+      return res.json();
+    }
+
+    function taskCard(task) {
+      return `
+        <article class="card task-card">
+          <div class="card-row">
+            <h3>${escapeHtml(task.title || "Untitled task")}</h3>
+            <span class="badge">${escapeHtml(task.status || "pending")}</span>
+          </div>
+          <div class="meta">
+            <span>Start ${escapeHtml(task.start_date || "N/A")}</span>
+            <span>Deadline ${escapeHtml(task.deadline || "N/A")}</span>
+            <span>${escapeHtml(String(task.estimated_days || 1))} day(s)</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function noteCard(note) {
+      const title = note.title || "Untitled note";
+      const content = note.content || "";
+      return `
+        <article class="card note-card">
+          <h3>${escapeHtml(title)}</h3>
+          <p>${escapeHtml(content.slice(0, 180))}${content.length > 180 ? "..." : ""}</p>
+        </article>
+      `;
+    }
+
+    function reminderCard(reminder) {
+      return `
+        <article class="card reminder-card">
+          <h3>${escapeHtml(reminder.title || "Reminder")}</h3>
+          <p>${escapeHtml(reminder.remind_at || "")}</p>
+        </article>
+      `;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    async function refresh() {
+      try {
+        const [tasks, notes, reminders] = await Promise.all([
+          loadJson("/api/tasks"),
+          loadJson("/api/notes"),
+          loadJson("/api/reminders")
+        ]);
+
+        document.getElementById("task-count").textContent = tasks.length;
+        document.getElementById("note-count").textContent = notes.length;
+        document.getElementById("reminder-count").textContent = reminders.length;
+
+        document.getElementById("tasks").innerHTML = tasks.length ? tasks.map(taskCard).join("") : empty("No active tasks.");
+        document.getElementById("notes").innerHTML = notes.length ? notes.map(noteCard).join("") : empty("No notes yet.");
+        document.getElementById("reminders").innerHTML = reminders.length ? reminders.map(reminderCard).join("") : empty("No reminders due.");
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 10000);
+  </script>
+</body>
+</html>
